@@ -14,6 +14,13 @@ CONF_TTS_VOICE: Final = "tts_voice"
 CONF_TTS_LANGUAGE: Final = "tts_language"
 CONF_TTS_AUDIO_FORMAT: Final = "tts_audio_format"
 CONF_TTS_SAMPLE_RATE: Final = "tts_sample_rate"
+CONF_STT_ENDPOINT_DELAY_MS: Final = "stt_endpoint_delay_ms"
+CONF_STT_ENDPOINT_SENSITIVITY: Final = "stt_endpoint_sensitivity"
+CONF_STT_ENDPOINT_LATENCY_LEVEL: Final = "stt_endpoint_latency_level"
+CONF_STT_MAX_DURATION: Final = "stt_max_duration"
+CONF_STT_LOCK_SPEAKER: Final = "stt_lock_speaker"
+CONF_STT_ENTITY_CONTEXT: Final = "stt_entity_context"
+CONF_STT_AGENT_TEXT: Final = "stt_agent_text"
 
 # Soniox endpoints
 STT_WEBSOCKET_URL: Final = "wss://stt-rt.soniox.com/transcribe-websocket"
@@ -22,8 +29,31 @@ TTS_WEBSOCKET_URL: Final = "wss://tts-rt.soniox.com/tts-websocket"
 TTS_MODELS_URL: Final = "https://api.soniox.com/v1/tts-models"
 
 # Defaults
-DEFAULT_STT_MODEL: Final = "stt-rt-v4"
-DEFAULT_TTS_MODEL: Final = "tts-rt-v1"
+DEFAULT_STT_MODEL: Final = "stt-rt-v6"
+DEFAULT_TTS_MODEL: Final = "tts-rt-v2"
+
+# Retired model ids that existing config entries may still carry. Soniox
+# routes them to newer models server-side, but features such as agent text
+# input are only enabled when the configured id is a model that supports it.
+LEGACY_STT_MODELS: Final = ("stt-rt-v4", "stt-rt-v5")
+LEGACY_TTS_MODELS: Final = ("tts-rt-v1", "tts-rt-v1-preview")
+
+# Endpoint detection (https://docs.soniox.com/stt/rt/endpoint-detection).
+# Defaults are Soniox's own, except the delay cap, which is tightened for
+# short voice commands.
+DEFAULT_STT_ENDPOINT_DELAY_MS: Final = 1500
+DEFAULT_STT_ENDPOINT_SENSITIVITY: Final = 0.0
+DEFAULT_STT_ENDPOINT_LATENCY_LEVEL: Final = 0
+
+# Upper bound on one voice command, in seconds. Home Assistant no longer
+# cuts the stream on silence for this engine (Soniox decides when the user
+# has finished), so something has to stop a stream that never ends — for
+# example a TV talking non-stop.
+DEFAULT_STT_MAX_DURATION: Final = 15
+
+DEFAULT_STT_LOCK_SPEAKER: Final = False
+DEFAULT_STT_ENTITY_CONTEXT: Final = True
+DEFAULT_STT_AGENT_TEXT: Final = False
 DEFAULT_TTS_VOICE: Final = "Maya"
 DEFAULT_TTS_LANGUAGE: Final = "en"
 DEFAULT_TTS_AUDIO_FORMAT: Final = "mp3"

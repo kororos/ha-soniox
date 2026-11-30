@@ -8,8 +8,10 @@ Speech-to-text and text-to-speech for Home Assistant powered by
 
 ## Highlights
 
-- Real-time STT (`stt-rt-v4`) — WebSocket streaming with final tokens.
-- TTS (`tts-rt-v1`) with 28 voices, every voice speaks every language.
+- Real-time STT (`stt-rt-v6`) — Soniox decides when you've finished
+  speaking, so a TV in the background doesn't keep the command open.
+- Your area and device names are sent as context for better recognition.
+- TTS (`tts-rt-v2`) with 28 voices, every voice speaks every language.
 - Per-call voice and audio-format overrides.
 - No external Python dependencies — built on Home Assistant's bundled `aiohttp`.
 

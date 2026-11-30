@@ -31,11 +31,28 @@
         "description": "Defaults applied when a service call does not specify a value.",
         "data": {
           "stt_model": "STT model",
+          "stt_endpoint_delay_ms": "Maximum wait after speech ends",
+          "stt_endpoint_sensitivity": "End-of-speech sensitivity",
+          "stt_endpoint_latency_level": "End-of-speech latency level",
+          "stt_max_duration": "Maximum command length",
+          "stt_entity_context": "Use exposed entity and area names as context",
+          "stt_lock_speaker": "Ignore other speakers (experimental)",
+          "stt_agent_text": "Tell STT what the assistant just said (experimental)",
           "tts_model": "TTS model",
           "tts_voice": "Default TTS voice",
           "tts_language": "Default TTS language",
           "tts_audio_format": "TTS audio format",
           "tts_sample_rate": "TTS sample rate (Hz, used for PCM/WAV)"
+        },
+        "data_description": {
+          "stt_model": "Soniox real-time model, e.g. stt-rt-v6.",
+          "stt_endpoint_delay_ms": "Upper bound on how long Soniox waits after you stop talking before it ends your command.",
+          "stt_endpoint_sensitivity": "Higher ends commands sooner; lower waits longer for you to continue. 0 is the Soniox default.",
+          "stt_endpoint_latency_level": "0 is the Soniox default. Higher ends commands faster but may split a sentence in two.",
+          "stt_max_duration": "Backstop: a command is cut off after this long even if background speech (e.g. a TV) keeps it going.",
+          "stt_entity_context": "Sends the names of floors, areas and entities exposed to Assist, so Soniox recognizes them.",
+          "stt_lock_speaker": "Keeps only the words of the first person who speaks after the wake word and drops other voices. May be less accurate when people speak quickly one after another.",
+          "stt_agent_text": "Sends the assistant's last reply to Soniox (stt-rt-v6+) so its echo is not transcribed and follow-up answers are understood. Best with a single voice satellite."
         }
       }
     }

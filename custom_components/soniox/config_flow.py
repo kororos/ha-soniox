@@ -17,6 +17,10 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -25,12 +29,26 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_API_KEY,
+    CONF_STT_AGENT_TEXT,
+    CONF_STT_ENDPOINT_DELAY_MS,
+    CONF_STT_ENDPOINT_LATENCY_LEVEL,
+    CONF_STT_ENDPOINT_SENSITIVITY,
+    CONF_STT_ENTITY_CONTEXT,
+    CONF_STT_LOCK_SPEAKER,
+    CONF_STT_MAX_DURATION,
     CONF_STT_MODEL,
     CONF_TTS_AUDIO_FORMAT,
     CONF_TTS_LANGUAGE,
     CONF_TTS_MODEL,
     CONF_TTS_SAMPLE_RATE,
     CONF_TTS_VOICE,
+    DEFAULT_STT_AGENT_TEXT,
+    DEFAULT_STT_ENDPOINT_DELAY_MS,
+    DEFAULT_STT_ENDPOINT_LATENCY_LEVEL,
+    DEFAULT_STT_ENDPOINT_SENSITIVITY,
+    DEFAULT_STT_ENTITY_CONTEXT,
+    DEFAULT_STT_LOCK_SPEAKER,
+    DEFAULT_STT_MAX_DURATION,
     DEFAULT_STT_MODEL,
     DEFAULT_TTS_AUDIO_FORMAT,
     DEFAULT_TTS_LANGUAGE,
@@ -74,6 +92,7 @@ class SonioxConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Soniox."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -158,6 +177,68 @@ class SonioxOptionsFlow(OptionsFlow):
                     CONF_STT_MODEL,
                     default=opts.get(CONF_STT_MODEL, DEFAULT_STT_MODEL),
                 ): str,
+                vol.Optional(
+                    CONF_STT_ENDPOINT_DELAY_MS,
+                    default=opts.get(
+                        CONF_STT_ENDPOINT_DELAY_MS, DEFAULT_STT_ENDPOINT_DELAY_MS
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=500,
+                        max=3000,
+                        step=100,
+                        unit_of_measurement="ms",
+                        mode=NumberSelectorMode.SLIDER,
+                    )
+                ),
+                vol.Optional(
+                    CONF_STT_ENDPOINT_SENSITIVITY,
+                    default=opts.get(
+                        CONF_STT_ENDPOINT_SENSITIVITY,
+                        DEFAULT_STT_ENDPOINT_SENSITIVITY,
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=-1.0, max=1.0, step=0.1, mode=NumberSelectorMode.SLIDER
+                    )
+                ),
+                vol.Optional(
+                    CONF_STT_ENDPOINT_LATENCY_LEVEL,
+                    default=opts.get(
+                        CONF_STT_ENDPOINT_LATENCY_LEVEL,
+                        DEFAULT_STT_ENDPOINT_LATENCY_LEVEL,
+                    ),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=0, max=3, step=1, mode=NumberSelectorMode.SLIDER
+                    )
+                ),
+                vol.Optional(
+                    CONF_STT_MAX_DURATION,
+                    default=opts.get(CONF_STT_MAX_DURATION, DEFAULT_STT_MAX_DURATION),
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=5,
+                        max=60,
+                        step=1,
+                        unit_of_measurement="s",
+                        mode=NumberSelectorMode.SLIDER,
+                    )
+                ),
+                vol.Optional(
+                    CONF_STT_ENTITY_CONTEXT,
+                    default=opts.get(
+                        CONF_STT_ENTITY_CONTEXT, DEFAULT_STT_ENTITY_CONTEXT
+                    ),
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_STT_LOCK_SPEAKER,
+                    default=opts.get(CONF_STT_LOCK_SPEAKER, DEFAULT_STT_LOCK_SPEAKER),
+                ): BooleanSelector(),
+                vol.Optional(
+                    CONF_STT_AGENT_TEXT,
+                    default=opts.get(CONF_STT_AGENT_TEXT, DEFAULT_STT_AGENT_TEXT),
+                ): BooleanSelector(),
                 vol.Optional(
                     CONF_TTS_MODEL,
                     default=opts.get(CONF_TTS_MODEL, DEFAULT_TTS_MODEL),

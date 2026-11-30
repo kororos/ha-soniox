@@ -28,13 +28,16 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SonioxConfigEntry
+from .agent_turn import SpokenReply
 from .const import (
     CONF_API_KEY,
+    CONF_STT_AGENT_TEXT,
     CONF_TTS_AUDIO_FORMAT,
     CONF_TTS_LANGUAGE,
     CONF_TTS_MODEL,
     CONF_TTS_SAMPLE_RATE,
     CONF_TTS_VOICE,
+    DEFAULT_STT_AGENT_TEXT,
     DEFAULT_TTS_AUDIO_FORMAT,
     DEFAULT_TTS_LANGUAGE,
     DEFAULT_TTS_MODEL,
@@ -104,6 +107,13 @@ class SonioxTTSEntity(TextToSpeechEntity):
             ),
         }
 
+    @property
+    def _track_replies(self) -> bool:
+        """Whether replies are recorded for the STT entity's agent text."""
+        return bool(
+            self._entry.options.get(CONF_STT_AGENT_TEXT, DEFAULT_STT_AGENT_TEXT)
+        )
+
     @callback
     def async_get_supported_voices(self, language: str) -> list[Voice]:
         # Soniox voices speak every supported language, so the same list applies.
@@ -133,18 +143,23 @@ class SonioxTTSEntity(TextToSpeechEntity):
         except aiohttp.ClientError as err:
             raise HomeAssistantError(f"Soniox TTS connection failed: {err}") from err
 
+        if self._track_replies:
+            self._entry.runtime_data.last_reply = SpokenReply(
+                text=message, started=asyncio.get_running_loop().time()
+            )
+
         extension = _EXTENSION_BY_FORMAT.get(body["audio_format"], "mp3")
         return extension, audio
 
     async def async_stream_tts_audio(
         self, request: TTSAudioRequest
     ) -> TTSAudioResponse:
-        _LOGGER.debug("Soniox TTS path: WebSocket (async_stream_tts_audio)")
         """Streaming synthesis via the Soniox TTS WebSocket.
 
         Lets HA pipe text chunks (e.g. from an LLM) and get audio back with
         sub-sentence latency.
         """
+        _LOGGER.debug("Soniox TTS path: WebSocket (async_stream_tts_audio)")
         audio_format = request.options.get(
             ATTR_AUDIO_OUTPUT,
             self._entry.options.get(CONF_TTS_AUDIO_FORMAT, DEFAULT_TTS_AUDIO_FORMAT),
@@ -193,29 +208,37 @@ class SonioxTTSEntity(TextToSpeechEntity):
             self._entry.options.get(CONF_TTS_SAMPLE_RATE, DEFAULT_TTS_SAMPLE_RATE)
         )
         stream_id = uuid.uuid4().hex
+        track = self._track_replies
+        sent_text: list[str] = []
+        reply: SpokenReply | None = None
+
+        config: dict[str, Any] = {
+            "model": model,
+            "language": language,
+            "voice": voice,
+            "audio_format": audio_format,
+            "sample_rate": sample_rate,
+            "stream_id": stream_id,
+        }
+        if track:
+            # Character timings tell the STT entity how much of the reply
+            # had been played when the user spoke.
+            config["return_timestamps"] = True
 
         try:
             async with session.ws_connect(
                 TTS_WEBSOCKET_URL,
+                headers={"Authorization": f"Bearer {api_key}"},
                 heartbeat=30,
-                timeout=aiohttp.ClientTimeout(total=30),
+                timeout=aiohttp.ClientWSTimeout(ws_close=10),
                 max_msg_size=0,
             ) as ws:
-                await ws.send_json(
-                    {
-                        "api_key": api_key,
-                        "model": model,
-                        "language": language,
-                        "voice": voice,
-                        "audio_format": audio_format,
-                        "sample_rate": sample_rate,
-                        "stream_id": stream_id,
-                    }
-                )
+                await ws.send_json(config)
 
                 async def pump_text() -> None:
                     async for chunk in request.message_gen:
                         if chunk:
+                            sent_text.append(chunk)
                             await ws.send_json(
                                 {
                                     "text": chunk,
@@ -242,6 +265,22 @@ class SonioxTTSEntity(TextToSpeechEntity):
                             if payload.get("stream_id") not in (None, stream_id):
                                 continue
                             if audio_b64 := payload.get("audio"):
+                                if track:
+                                    if reply is None:
+                                        reply = SpokenReply(
+                                            text="",
+                                            started=asyncio.get_running_loop().time(),
+                                        )
+                                        self._entry.runtime_data.last_reply = reply
+                                    reply.text = "".join(sent_text)
+                                    if timestamps := payload.get("timestamps"):
+                                        reply.add_timestamps(
+                                            timestamps.get("characters") or [],
+                                            timestamps.get(
+                                                "character_end_times_seconds"
+                                            )
+                                            or [],
+                                        )
                                 yield base64.b64decode(audio_b64)
                             if payload.get("terminated") or payload.get("audio_end"):
                                 break
