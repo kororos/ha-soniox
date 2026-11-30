@@ -1,6 +1,7 @@
 {
   "domain": "soniox",
   "name": "Soniox",
+  "categories": ["ai_voice.speech"],
   "codeowners": ["@kororos"],
   "config_flow": true,
   "dependencies": [],
