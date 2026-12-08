@@ -25,6 +25,9 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 
 from .const import (
@@ -64,6 +67,15 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 TTS_AUDIO_FORMATS = ["mp3", "wav", "pcm_s16le"]
+
+# The key is masked in the form.
+_API_KEY_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_API_KEY): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        )
+    }
+)
 TTS_SAMPLE_RATES = [8000, 16000, 24000, 44100, 48000]
 
 
@@ -113,7 +125,7 @@ class SonioxConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({vol.Required(CONF_API_KEY): str}),
+            data_schema=_API_KEY_SCHEMA,
             errors=errors,
         )
 
@@ -136,7 +148,7 @@ class SonioxConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=vol.Schema({vol.Required(CONF_API_KEY): str}),
+            data_schema=_API_KEY_SCHEMA,
             errors=errors,
         )
 
