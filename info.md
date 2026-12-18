@@ -17,7 +17,7 @@ Speech-to-text and text-to-speech for Home Assistant powered by
 
 ## Quick setup
 
-1. Install via HACS, restart Home Assistant.
+1. Install, then restart Home Assistant.
 2. **Settings → Devices & Services → Add Integration → Soniox**.
 3. Paste an API key from [console.soniox.com](https://console.soniox.com).
 4. **Settings → Voice assistants** → set both STT and TTS engines to **Soniox**.

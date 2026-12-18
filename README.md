@@ -1,6 +1,6 @@
 # Soniox for Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
 [![Validate](https://github.com/kororos/ha-soniox/actions/workflows/validate.yml/badge.svg)](https://github.com/kororos/ha-soniox/actions/workflows/validate.yml)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/kororos/ha-soniox)](https://github.com/kororos/ha-soniox/releases)
 [![License: MIT](https://img.shields.io/github/license/kororos/ha-soniox)](https://github.com/kororos/ha-soniox/blob/main/LICENSE)
@@ -23,19 +23,22 @@ into the Assist voice pipeline.
 
 ## Installation
 
-### Via HACS (recommended)
+### Via the Marketplace (recommended)
 
-1. Open **HACS → Integrations** in Home Assistant.
-2. Click the **⋮** menu → **Custom repositories**.
-3. Add `https://github.com/kororos/ha-soniox` with category **Integration**.
-4. Search for **Soniox**, install, then restart Home Assistant.
-5. **Settings → Devices & Services → Add Integration → Soniox**.
-6. Paste an API key from [console.soniox.com](https://console.soniox.com).
+[![Open your Home Assistant instance and show this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=kororos&repository=ha-soniox&category=integration)
+
+1. Click the button above. Or open **Settings → Marketplace** (HACS on Home
+   Assistant before 2026.11) and search for **Soniox**. Another integration
+   with the same name is listed, so check that the repository is
+   `kororos/ha-soniox`.
+2. Install, then restart Home Assistant.
+3. **Settings → Devices & Services → Add Integration → Soniox**.
+4. Paste an API key from [console.soniox.com](https://console.soniox.com).
 
 ### Manual
 
 Copy `custom_components/soniox/` into your Home Assistant `config/custom_components/`
-directory, restart, and follow steps 5–6 above.
+directory, restart, and follow steps 3–4 above.
 
 ## Configuration
 
